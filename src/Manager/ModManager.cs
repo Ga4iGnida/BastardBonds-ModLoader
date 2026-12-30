@@ -130,12 +130,12 @@ class ModManagerForm : Form {
         var detailPanel = new Panel { BackColor = card };
         detailPanel.SetBounds(490, 220, 264, 220);
         Controls.Add(detailPanel);
-        detailTitle = new Label { ForeColor = paper, Font = new Font("Segoe UI", 12, FontStyle.Bold), UseMnemonic = false };
-        detailTitle.SetBounds(14, 14, 236, 28);
+        detailTitle = new Label { ForeColor = paper, Font = new Font("Segoe UI", 11.5f, FontStyle.Bold), UseMnemonic = false };
+        detailTitle.SetBounds(14, 12, 236, 46);
         detailMeta = new Label { ForeColor = gold, Font = new Font("Segoe UI", 9, FontStyle.Regular), UseMnemonic = false };
-        detailMeta.SetBounds(14, 44, 236, 38);
+        detailMeta.SetBounds(14, 62, 236, 40);
         detailDesc = new Label { ForeColor = muted, Font = new Font("Segoe UI", 9.5f, FontStyle.Regular), UseMnemonic = false };
-        detailDesc.SetBounds(14, 88, 236, 118);
+        detailDesc.SetBounds(14, 106, 236, 102);
         detailPanel.Controls.AddRange(new Control[] { detailTitle, detailMeta, detailDesc });
 
         btnSave = MakeBtn("Сохранить порядок и выбор", 26, 456, 260, 38, true, delegate { SaveMods(); });
