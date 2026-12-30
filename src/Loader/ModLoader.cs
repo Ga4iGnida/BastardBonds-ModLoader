@@ -199,6 +199,7 @@ namespace BBModAPI {
 
     public sealed class BBModRunner : MonoBehaviour {
         int lastW, lastH, lastScene = -1, lastCamCount;
+        int styledScaleInt;
         Texture2D bgTex, cardTex, goldTex;
         GUIStyle titleStyle, textStyle, mutedStyle, errStyle, btnStyle;
 
@@ -243,33 +244,39 @@ namespace BBModAPI {
             return t;
         }
 
-        void EnsureStyles() {
-            if (titleStyle != null) return;
-            bgTex = Solid(new Color(0.10f, 0.09f, 0.11f, 0.94f));
-            cardTex = Solid(new Color(0.17f, 0.15f, 0.18f, 0.95f));
-            goldTex = Solid(new Color(0.96f, 0.76f, 0.40f, 1f));
+        static int Round(float v) { return (int)(v + 0.5f); }
+
+        void EnsureStyles(float s) {
+            int key = Round(s * 100f);
+            if (titleStyle != null && styledScaleInt == key) return;
+            styledScaleInt = key;
+            if (bgTex == null) {
+                bgTex = Solid(new Color(0.10f, 0.09f, 0.11f, 0.94f));
+                cardTex = Solid(new Color(0.17f, 0.15f, 0.18f, 0.95f));
+                goldTex = Solid(new Color(0.96f, 0.76f, 0.40f, 1f));
+            }
 
             titleStyle = new GUIStyle();
-            titleStyle.fontSize = 18;
+            titleStyle.fontSize = Round(18f * s);
             titleStyle.normal.textColor = new Color(0.96f, 0.76f, 0.40f, 1f);
 
             textStyle = new GUIStyle();
-            textStyle.fontSize = 13;
+            textStyle.fontSize = Round(13f * s);
             textStyle.wordWrap = true;
             textStyle.normal.textColor = new Color(0.96f, 0.93f, 0.87f, 1f);
 
             mutedStyle = new GUIStyle();
-            mutedStyle.fontSize = 11;
+            mutedStyle.fontSize = Round(11f * s);
             mutedStyle.wordWrap = true;
             mutedStyle.normal.textColor = new Color(0.70f, 0.66f, 0.62f, 1f);
 
             errStyle = new GUIStyle();
-            errStyle.fontSize = 11;
+            errStyle.fontSize = Round(11f * s);
             errStyle.wordWrap = true;
             errStyle.normal.textColor = new Color(0.98f, 0.45f, 0.42f, 1f);
 
             btnStyle = new GUIStyle();
-            btnStyle.fontSize = 13;
+            btnStyle.fontSize = Round(13f * s);
             btnStyle.alignment = TextAnchor.MiddleCenter;
             btnStyle.normal.textColor = new Color(0.12f, 0.10f, 0.12f, 1f);
             btnStyle.normal.background = goldTex;
@@ -286,55 +293,57 @@ namespace BBModAPI {
                 return;
             }
 
-            EnsureStyles();
-            Matrix4x4 saved = GUI.matrix;
-            GUI.matrix = DisplayHost.Matrix();
+            // Render in native physical screen pixels (no GUI.matrix upscale!) so TTF fonts stay razor-sharp.
+            float s = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            if (s < 0.5f) s = 0.5f;
+            EnsureStyles(s);
 
-            Rect panel = new Rect(300f, 90f, 680f, 540f);
-            GUI.DrawTexture(panel, bgTex);
-            GUI.DrawTexture(new Rect(panel.x, panel.y, panel.width, 3f), goldTex);
-            GUI.Label(new Rect(panel.x + 22f, panel.y + 14f, 520f, 28f),
+            float pw = 700f * s, ph = 560f * s;
+            float px = (Screen.width - pw) * 0.5f;
+            float py = (Screen.height - ph) * 0.5f;
+            GUI.DrawTexture(new Rect(px, py, pw, ph), bgTex);
+            GUI.DrawTexture(new Rect(px, py, pw, 3f * s), goldTex);
+            GUI.Label(new Rect(px + 22f * s, py + 14f * s, 540f * s, 30f * s),
                 "Bastard Bonds ModLoader  v" + ModLoader.Version + "   (" + ModLoader.LoadedMods.Count + " mods)", titleStyle);
-            if (GUI.Button(new Rect(panel.x + panel.width - 96f, panel.y + 14f, 76f, 26f), "Close", btnStyle)) {
+            if (GUI.Button(new Rect(px + pw - 96f * s, py + 14f * s, 76f * s, 28f * s), "Close", btnStyle)) {
                 ModLoader.OverlayVisible = false;
             }
 
-            float y = panel.y + 56f;
+            float y = py + 58f * s;
             var list = ModLoader.LoadedMods;
             if (list.Count == 0) {
-                GUI.Label(new Rect(panel.x + 22f, y + 10f, 636f, 40f),
+                GUI.Label(new Rect(px + 22f * s, y + 10f * s, 656f * s, 44f * s),
                     "No mods loaded. Put mod folders in <Game>/Mods/ and enable them in BBModManager.exe.", mutedStyle);
             } else {
-                for (int i = 0; i < list.Count && y < panel.y + 420f; i++) {
+                for (int i = 0; i < list.Count && y < py + 430f * s; i++) {
                     var m = list[i];
-                    GUI.DrawTexture(new Rect(panel.x + 20f, y, 640f, 52f), cardTex);
+                    GUI.DrawTexture(new Rect(px + 20f * s, y, 660f * s, 62f * s), cardTex);
                     string badge = m.Status == "loaded" ? "[OK] " : (m.Status == "patcher" ? "[PATCH] " : "[ERR] ");
-                    GUI.Label(new Rect(panel.x + 32f, y + 6f, 500f, 20f),
+                    GUI.Label(new Rect(px + 32f * s, y + 7f * s, 495f * s, 22f * s),
                         badge + m.Manifest.Name + "  v" + m.Manifest.Version + "  (" + m.Manifest.Id + ")", textStyle);
                     if (!string.IsNullOrEmpty(m.Manifest.Author))
-                        GUI.Label(new Rect(panel.x + 510f, y + 7f, 140f, 18f), "by " + m.Manifest.Author, mutedStyle);
+                        GUI.Label(new Rect(px + 530f * s, y + 8f * s, 140f * s, 20f * s), "by " + m.Manifest.Author, mutedStyle);
                     if (m.Status == "error")
-                        GUI.Label(new Rect(panel.x + 32f, y + 27f, 616f, 22f), m.Error, errStyle);
+                        GUI.Label(new Rect(px + 32f * s, y + 29f * s, 636f * s, 28f * s), m.Error, errStyle);
                     else
-                        GUI.Label(new Rect(panel.x + 32f, y + 27f, 616f, 22f), m.Manifest.Description, mutedStyle);
-                    y += 58f;
+                        GUI.Label(new Rect(px + 32f * s, y + 29f * s, 636f * s, 28f * s), m.Manifest.Description, mutedStyle);
+                    y += 68f * s;
                 }
             }
 
             var errs = ModLoader.Errors;
             if (errs.Count > 0) {
-                float ey = panel.y + 430f;
-                GUI.Label(new Rect(panel.x + 22f, ey, 636f, 18f), "Errors (" + errs.Count + "):", errStyle);
-                ey += 18f;
+                float ey = py + 430f * s;
+                GUI.Label(new Rect(px + 22f * s, ey, 636f * s, 18f * s), "Errors (" + errs.Count + "):", errStyle);
+                ey += 18f * s;
                 for (int i = 0; i < errs.Count && i < 3; i++) {
-                    GUI.Label(new Rect(panel.x + 22f, ey, 636f, 16f), "- " + errs[i], errStyle);
-                    ey += 16f;
+                    GUI.Label(new Rect(px + 22f * s, ey, 636f * s, 16f * s), "- " + errs[i], errStyle);
+                    ey += 16f * s;
                 }
             }
 
-            GUI.Label(new Rect(panel.x + 22f, panel.y + panel.height - 28f, 636f, 20f),
-                "F10 / Esc: close  |  Manage mods in BBModManager.exe  |  Log: Mods/modloader.log", mutedStyle);
-            GUI.matrix = saved;
+            GUI.Label(new Rect(px + 22f * s, py + ph - 28f * s, 636f * s, 20f * s),
+                "F10 / Esc: close  |  Screen: " + Screen.width + "x" + Screen.height + "  |  Log: Mods/modloader.log", mutedStyle);
         }
     }
 }

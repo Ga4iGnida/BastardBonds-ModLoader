@@ -177,7 +177,8 @@ namespace BorderlessMod {
                 int after = GetWindowLongW(hwnd, GWL_STYLE);
                 if (after != lastLoggedStyle && ctx != null) {
                     lastLoggedStyle = after;
-                    ctx.Log.Info("Borderless " + w + "x" + h + " at (" + x + "," + y + ") style 0x" +
+                    ctx.Log.Info("Borderless " + w + "x" + h + " at (" + x + "," + y + ") screen=" +
+                        Screen.width + "x" + Screen.height + " style 0x" +
                         curStyle.ToString("X8") + " -> 0x" + after.ToString("X8"));
                 }
             }
