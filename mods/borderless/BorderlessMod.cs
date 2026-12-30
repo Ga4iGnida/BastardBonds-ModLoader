@@ -20,9 +20,10 @@ namespace BorderlessMod {
         const uint WS_EX_WINDOWEDGE = 0x00000100;
         const uint WS_EX_CLIENTEDGE = 0x00000200;
         const uint WS_EX_STATICEDGE = 0x00020000;
-        const uint SWP_FRAMECHANGED = 0x0020;
         const uint SWP_NOACTIVATE = 0x0010;
+        const uint SWP_FRAMECHANGED = 0x0020;
         const uint SWP_SHOWWINDOW = 0x0040;
+        const uint SWP_NOSENDCHANGING = 0x0400;
         const uint MONITOR_DEFAULTTONEAREST = 2;
 
         delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
@@ -54,7 +55,8 @@ namespace BorderlessMod {
         bool bootApplied;
         bool active;
         int winW = 1280, winH = 720;
-        float reapplyUntil;
+        float nextCheckTime;
+        int lastLoggedStyle = -1;
         IntPtr cachedHwnd;
         int savedStyle, savedExStyle;
         bool hasSavedStyle;
@@ -119,14 +121,17 @@ namespace BorderlessMod {
                 r.Left = 0; r.Top = 0;
             }
             active = true;
-            Screen.SetResolution(mw, mh, false);
-            reapplyUntil = Time.realtimeSinceStartup + 5.0f;
-            ApplyBorderlessStyle(hwnd, r.Left, r.Top, mw, mh, true);
+            if (Screen.width != mw || Screen.height != mh || Screen.fullScreen)
+                Screen.SetResolution(mw, mh, false);
+            lastLoggedStyle = -1;
+            nextCheckTime = Time.realtimeSinceStartup + 0.15f;
+            ApplyBorderlessStyle(hwnd, r.Left, r.Top, mw, mh, false);
         }
 
         void ApplyWindowed() {
             active = false;
-            reapplyUntil = 0f;
+            nextCheckTime = 0f;
+            lastLoggedStyle = -1;
             IntPtr hwnd = FindGameWindow();
             int w = winW, h = winH;
             RECT work = GetMonitorRect(hwnd, true);
@@ -147,7 +152,7 @@ namespace BorderlessMod {
             if (ctx != null) ctx.Log.Info("Windowed " + w + "x" + h);
         }
 
-        void ApplyBorderlessStyle(IntPtr hwnd, int x, int y, int w, int h, bool logIt) {
+        void ApplyBorderlessStyle(IntPtr hwnd, int x, int y, int w, int h, bool skipChanging) {
             if (hwnd == IntPtr.Zero) return;
             int curStyle = GetWindowLongW(hwnd, GWL_STYLE);
             int curEx = GetWindowLongW(hwnd, GWL_EXSTYLE);
@@ -167,9 +172,11 @@ namespace BorderlessMod {
             if (curStyle != newStyle || curEx != newEx || !rectOk) {
                 SetWindowLongW(hwnd, GWL_STYLE, newStyle);
                 SetWindowLongW(hwnd, GWL_EXSTYLE, newEx);
-                SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-                if (logIt && ctx != null) {
-                    int after = GetWindowLongW(hwnd, GWL_STYLE);
+                uint flags = SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW | (skipChanging ? SWP_NOSENDCHANGING : 0u);
+                SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h, flags);
+                int after = GetWindowLongW(hwnd, GWL_STYLE);
+                if (after != lastLoggedStyle && ctx != null) {
+                    lastLoggedStyle = after;
                     ctx.Log.Info("Borderless " + w + "x" + h + " at (" + x + "," + y + ") style 0x" +
                         curStyle.ToString("X8") + " -> 0x" + after.ToString("X8"));
                 }
@@ -178,7 +185,9 @@ namespace BorderlessMod {
 
         void OnLateUpdate() {
             if (!active) return;
-            if (Time.realtimeSinceStartup > reapplyUntil) return;
+            float now = Time.realtimeSinceStartup;
+            if (now < nextCheckTime) return;
+            nextCheckTime = now + 0.25f;
             IntPtr hwnd = FindGameWindow();
             if (hwnd == IntPtr.Zero) return;
             RECT r = GetMonitorRect(hwnd, false);
