@@ -44,7 +44,7 @@ namespace UnityEngine {
         public int height {get { throw new System.NotSupportedException(); }}
     }
     public class Object {
-        public string name {get { throw new System.NotSupportedException(); }}
+        public string name {get { throw new System.NotSupportedException(); }set { throw new System.NotSupportedException(); }}
         public HideFlags hideFlags {set { throw new System.NotSupportedException(); }}
         public extern int GetInstanceID();
         public static extern implicit operator bool(Object o);
