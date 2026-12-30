@@ -183,10 +183,12 @@ class ModManagerForm : Form {
             string modsDir = ModsDir;
             var discovered = new List<ModManifest>();
             var enabled = new List<string>();
+            var badJson = new List<string>();
             if (!string.IsNullOrEmpty(modsDir) && Directory.Exists(modsDir)) {
                 foreach (string d in Directory.GetDirectories(modsDir)) {
                     if (!File.Exists(Path.Combine(d, "mod.json"))) continue;
-                    try { discovered.Add(ModManifest.Load(d)); } catch { }
+                    try { discovered.Add(ModManifest.Load(d)); }
+                    catch (Exception e) { badJson.Add(Path.GetFileName(d) + ": " + e.Message); }
                 }
                 string listFile = Path.Combine(modsDir, "mods.txt");
                 if (File.Exists(listFile)) {
@@ -212,6 +214,8 @@ class ModManagerForm : Form {
                 }
             }
             if (modList.Items.Count > 0) modList.SelectedIndex = 0;
+            if (badJson.Count > 0)
+                feedbackLabel.Text = "Ошибка mod.json: " + string.Join(" | ", badJson.ToArray());
         } finally { updatingList = false; }
         UpdateDetail();
     }

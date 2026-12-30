@@ -8,7 +8,7 @@ namespace BBModAPI {
     // Supports objects with string, bool, int/number, null, and string-array values.
     public static class MiniJson {
         public static Dictionary<string, object> ParseObject(string text) {
-            int i = 0;
+            int i = (text != null && text.Length > 0 && text[0] == '\uFEFF') ? 1 : 0;
             SkipWs(text, ref i);
             Expect(text, ref i, '{');
             var map = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
