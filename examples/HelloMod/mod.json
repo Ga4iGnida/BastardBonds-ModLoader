@@ -1,0 +1,12 @@
+{
+  "id": "hello-mod",
+  "name": "HelloMod Example",
+  "version": "1.0.0",
+  "author": "Community",
+  "description": "Minimal example mod: logs load, reads/writes config.ini, and logs a message on F8.",
+  "entry": "HelloMod.dll",
+  "entryType": "HelloMod.Main",
+  "gameVersion": "1.2.9",
+  "requires": [],
+  "loadAfter": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "background",
+  "name": "Run In Background",
+  "version": "1.0.0",
+  "author": "Ga4iGnida",
+  "description": "Не ставит игру на паузу при переключении окон (Alt+Tab).",
+  "entry": "BackgroundMod.dll",
+  "entryType": "BackgroundMod.Main",
+  "gameVersion": "1.2.9",
+  "requires": [],
+  "loadAfter": []
+}

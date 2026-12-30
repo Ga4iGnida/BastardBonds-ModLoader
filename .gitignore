@@ -1,0 +1,9 @@
+build/
+obj/
+dist/
+*.bak
+*.log
+*.bbml-original
+*.bbml-sha256
+*.bbru-original
+*.bbru-sha256

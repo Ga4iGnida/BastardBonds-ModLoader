@@ -1,0 +1,12 @@
+{
+  "id": "borderless",
+  "name": "Borderless Fullscreen",
+  "version": "1.0.0",
+  "author": "Ga4iGnida",
+  "description": "Безрамочный полноэкранный режим на весь монитор: мгновенный Alt+Tab, поддержка нескольких мониторов и переключение по F11 или в настройках игры.",
+  "entry": "BorderlessMod.dll",
+  "entryType": "BorderlessMod.Main",
+  "gameVersion": "1.2.9",
+  "requires": [],
+  "loadAfter": []
+}

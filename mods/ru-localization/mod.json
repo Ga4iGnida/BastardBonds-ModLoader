@@ -1,0 +1,12 @@
+{
+  "id": "ru-localization",
+  "name": "Русский перевод (Bastard Bonds RU)",
+  "version": "1.0.3",
+  "author": "Ga4iGnida",
+  "description": "Полный русский перевод игры, кириллический шрифт, HD-справка (H/F1), карта Лукатта без плашек и переведённые атласы. Язык переключается по F2 в главном меню.",
+  "entry": "RuLocalization.dll",
+  "entryType": "RuLocalizationMod.Main",
+  "gameVersion": "1.2.9",
+  "requires": [],
+  "loadAfter": []
+}

@@ -1,0 +1,83 @@
+name: Build and verify
+on:
+  push:
+    branches: [main, 'release/**']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: windows-2022
+    timeout-minutes: 8
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stamp version from tag
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v0.0.0' }
+          if ($tag -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Expected vX.Y.Z' }
+          $ver = $tag.Substring(1)
+          foreach ($f in 'src/Loader/ModLoader.cs', 'src/Setup/Patcher.cs') {
+            $code = Get-Content $f -Raw
+            $code = $code -replace 'public const string Version = "[0-9.]+";', ('public const string Version = "' + $ver + '";')
+            Set-Content $f $code -Encoding utf8 -NoNewline
+          }
+          "VERSION=$ver" >> $env:GITHUB_ENV
+      - name: Build loader, built-in mods, manager, and HelloMod
+        shell: pwsh
+        run: .\ci\build.ps1
+      - name: Run loader unit tests and asset checks
+        shell: pwsh
+        run: .\ci\checks.ps1
+      - name: Package and verify ZIP + SHA-256
+        id: package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist -Force | Out-Null
+          $name = "BastardBonds-ModLoader-$env:VERSION.zip"
+          .\ci\pack.ps1 -Destination "$pwd\dist\$name"
+          $hash = (Get-FileHash "dist/$name").Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content "dist/$name.sha256" -Encoding ascii
+          "digest=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: windows
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Verify checksum and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGEST: ${{ needs.windows.outputs.digest }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          zip="BastardBonds-ModLoader-${tag#v}.zip"
+          echo "$DIGEST  $zip" | sha256sum --check
+          sha256sum --check "$zip.sha256"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists."
+            exit 0
+          fi
+          gh release create "$tag" "$zip" "$zip.sha256" --verify-tag --generate-notes \
+            --title "Bastard Bonds ModLoader $tag" \
+            --notes "Скачайте **$zip**, распакуйте целиком и запустите **BBModManager.exe**. Включает: **ru-localization** (F2), **borderless** (F11), **background**, оверлей модов (**F10**) и SDK (**MODDING.md** + **examples/HelloMod**). Steam 1.2.9 / Windows."
