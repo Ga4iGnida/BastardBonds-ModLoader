@@ -32,6 +32,8 @@ New-Item -ItemType Directory -Force -Path @(
     "$out\Mods\ru-localization\help",
     "$out\Mods\borderless",
     "$out\Mods\background",
+    "$out\Mods\hd-remaster",
+    "$out\tools",
     "$out\examples\HelloMod"
 ) | Out-Null
 
@@ -53,6 +55,10 @@ if ($LASTEXITCODE) { throw 'BorderlessMod.dll build failed' }
     mods\background\BackgroundMod.cs
 if ($LASTEXITCODE) { throw 'BackgroundMod.dll build failed' }
 
+& $csc @rtOpts "/r:$unityDll" "/r:$out\BBModLoader.dll" "/out:$out\Mods\hd-remaster\HDMod.dll" `
+    mods\hd-remaster\HDMod.cs
+if ($LASTEXITCODE) { throw 'HDMod.dll build failed' }
+
 Write-Host 'Building HelloMod example...'
 & $csc @rtOpts "/r:$unityDll" "/r:$out\BBModLoader.dll" "/out:$out\examples\HelloMod\HelloMod.dll" `
     examples\HelloMod\HelloMod.cs
@@ -65,6 +71,7 @@ foreach ($dllInfo in @(
     @{ Path = "$out\Mods\ru-localization\RuLocalization.dll"; Expected = @('BBModLoader', 'mscorlib', 'UnityEngine') },
     @{ Path = "$out\Mods\borderless\BorderlessMod.dll"; Expected = @('BBModLoader', 'mscorlib', 'UnityEngine') },
     @{ Path = "$out\Mods\background\BackgroundMod.dll"; Expected = @('BBModLoader', 'mscorlib', 'UnityEngine') },
+    @{ Path = "$out\Mods\hd-remaster\HDMod.dll"; Expected = @('BBModLoader', 'mscorlib', 'UnityEngine') },
     @{ Path = "$out\examples\HelloMod\HelloMod.dll"; Expected = @('BBModLoader', 'mscorlib', 'UnityEngine') }
 )) {
     $mod = [Mono.Cecil.ModuleDefinition]::ReadModule($dllInfo.Path)
@@ -90,10 +97,12 @@ if ($LASTEXITCODE) { throw 'BBSetup.exe build failed' }
     src\Loader\MiniJson.cs src\Loader\ModManifest.cs src\Setup\Patcher.cs src\Manager\ModManager.cs
 if ($LASTEXITCODE) { throw 'BBModManager.exe build failed' }
 
-Copy-Item Mono.Cecil.dll, Cecil-LICENSE.txt, Install.cmd, Uninstall.cmd, README.md, MODDING.md $out -Force
+Copy-Item Mono.Cecil.dll, Cecil-LICENSE.txt, Install.cmd, Uninstall.cmd, BuildHD.cmd, README.md, MODDING.md $out -Force
+Copy-Item tools\build_hd.py "$out\tools\build_hd.py" -Force
 Copy-Item mods\ru-localization\mod.json, mods\ru-localization\ru.tsv "$out\Mods\ru-localization\" -Force
 Copy-Item mods\ru-localization\help\*.png "$out\Mods\ru-localization\help\" -Force
 Copy-Item mods\borderless\mod.json "$out\Mods\borderless\" -Force
 Copy-Item mods\background\mod.json "$out\Mods\background\" -Force
+Copy-Item mods\hd-remaster\mod.json "$out\Mods\hd-remaster\" -Force
 Copy-Item examples\HelloMod\mod.json, examples\HelloMod\HelloMod.cs, examples\HelloMod\Build.cmd "$out\examples\HelloMod\" -Force
 Write-Host 'Build complete!'

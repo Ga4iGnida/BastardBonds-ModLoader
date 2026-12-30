@@ -1,0 +1,12 @@
+{
+  "id": "hd-remaster",
+  "name": "HD Remaster 4K + Smooth Font",
+  "version": "1.0.0",
+  "author": "Ga4iGnida",
+  "description": "Локально сгенерированные 4K (3840x2160) фоны, логотип, суд, сцены и карта (Real-ESRGAN), чёткий Point для пиксель-арта и переключаемый гладкий HD-шрифт. F9: HD/Оригинал, F8: выбор шрифта.",
+  "entry": "HDMod.dll",
+  "entryType": "HDRemasterMod.Main",
+  "gameVersion": "1.2.9",
+  "requires": [],
+  "loadAfter": ["ru-localization"]
+}

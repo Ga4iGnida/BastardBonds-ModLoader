@@ -7,8 +7,8 @@ $entries = Get-ChildItem $build -Recurse -File | ForEach-Object {
 } | Sort-Object
 
 if ($entries.Count -lt 22) { throw "Unexpectedly few payload files: $($entries.Count)" }
-if ($entries -match 'QA|\.bak|Assembly-CSharp|UnityEngine|save0|autosave|BB\.exe|\.assets') {
-    throw "Forbidden file in payload: $($entries -match 'QA|\.bak|Assembly-CSharp|UnityEngine|save0|autosave|BB\.exe|\.assets')"
+if ($entries -match 'QA|\.bak|Assembly-CSharp|UnityEngine|save0|autosave|BB\.exe|\.assets|hd-remaster/cache') {
+    throw "Forbidden file in payload: $($entries -match 'QA|\.bak|Assembly-CSharp|UnityEngine|save0|autosave|BB\.exe|\.assets|hd-remaster/cache')"
 }
 
 if (Test-Path $Destination) { Remove-Item $Destination -Force }

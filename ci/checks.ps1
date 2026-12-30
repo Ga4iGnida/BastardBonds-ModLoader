@@ -42,7 +42,7 @@ class LoaderTests {
         Assert(cyc.Count == 2 && errs.Count == 1, "cycle fallback");
 
         // Validate real mod.json manifests in build/Mods/
-        foreach (string id in new[] { "ru-localization", "borderless", "background" }) {
+        foreach (string id in new[] { "ru-localization", "borderless", "background", "hd-remaster" }) {
             var m = ModManifest.Load("build/Mods/" + id);
             Assert(m.Id == id && m.Entry.EndsWith(".dll"), "manifest " + id);
         }

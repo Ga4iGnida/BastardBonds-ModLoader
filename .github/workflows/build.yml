@@ -80,4 +80,4 @@ jobs:
           fi
           gh release create "$tag" "$zip" "$zip.sha256" --verify-tag --generate-notes \
             --title "Bastard Bonds ModLoader $tag" \
-            --notes "Скачайте **$zip**, распакуйте целиком и запустите **BBModManager.exe**. Включает: **ru-localization** (F2), **borderless** (F11), **background**, оверлей модов (**F10**) и SDK (**MODDING.md** + **examples/HelloMod**). Steam 1.2.9 / Windows."
+            --notes "Скачайте **$zip**, распакуйте целиком и запустите **BBModManager.exe**. Включает: **ru-localization** (F2), **borderless** (F11), **background**, **hd-remaster** (F9: 4K HD/Оригинал, F8: шрифты palatino/georgia/segoe/pixel + локальный BuildHD.cmd), оверлей модов (**F10**) и SDK (**MODDING.md**). Steam 1.2.9 / Windows."
